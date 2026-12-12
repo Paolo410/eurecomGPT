@@ -1,0 +1,27 @@
+{
+  "phase": "4",
+  "chat_url": "https://chat-722466236362.us-central1.run.app",
+  "ui_url": "https://storage.googleapis.com/malugani-eurecomgpt-eurecomgpt/index.html",
+  "before": {
+    "session_id": "grade-d6e57a",
+    "chat_replies": 3,
+    "instance": "cedd5907",
+    "store": "memory",
+    "history_status": 200,
+    "message_count": 6
+  },
+  "sample": {
+    "question": "love and death",
+    "reply": " be to shouft should both your gentlemon.\n\nCORIOLANUS:\nElighn boon yourself tus!",
+    "retrieved": [
+      45,
+      26,
+      33
+    ]
+  },
+  "after": {
+    "instance": "78397422",
+    "history_status": 404,
+    "message_count": 0
+  }
+}
