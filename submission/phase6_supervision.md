@@ -14,7 +14,7 @@ Claude Code 2.1.332, run on my Mac in the repo root instead of Cloud Shell. `pol
 deliberately withheld — and why that one. (~50 words)
 
 <!--answer:agent_identity-->
-I gave `agent-operator` the ten project roles listed in Task 1 and nothing broader. Two were missing from that list, so I added them later: `storage.legacyBucketReader` on the bucket and `artifactregistry.reader` on the image repository. Both are read-only and cover a single resource. The role I withheld is `projectIamAdmin`: with it, the agent could give itself any other role, and the boundary would mean nothing.
+I gave `agent-operator` the ten project roles listed in Task 1 and nothing broader. Two were missing from that list, so I added them later: `storage.legacyBucketReader` on the bucket and `artifactregistry.reader` on the image repository. Both are read-only and cover a single resource. I revoked them after the destroy. The role I withheld is `projectIamAdmin`: with it, the agent could give itself any other role, and the boundary would mean nothing.
 <!--/answer-->
 
 **Your boundary, in one paragraph.** Which faults you found in the agent's draft policy and
