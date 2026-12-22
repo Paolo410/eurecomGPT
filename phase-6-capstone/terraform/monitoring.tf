@@ -22,15 +22,16 @@ resource "google_monitoring_alert_policy" "chat_5xx" {
   conditions {
     display_name = "5xx rate above threshold"
     condition_threshold {
-      # TODO: watch metric.type run.googleapis.com/request_count for resource.type
-      #       cloud_run_revision, filtered to resource.labels.service_name = var.service_name
-      #       and metric.labels.response_code_class = "5xx"; ALIGN_RATE over 60s, fire when
-      #       the rate is COMPARISON_GT 0.1 for a duration of "60s".
-      #   filter          = "..."
-      #   comparison      = "COMPARISON_GT"
-      #   threshold_value = 0.1
-      #   duration        = "60s"
-      #   aggregations { alignment_period = "60s"  per_series_aligner = "ALIGN_RATE" }
+      filter          = "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"${var.service_name}\" AND metric.type = \"run.googleapis.com/request_count\" AND metric.labels.response_code_class = \"5xx\""
+      comparison      = "COMPARISON_GT"
+      threshold_value = 0.1     # errors per second, i.e. about 6 per minute
+      duration        = "60s"   # must hold for a minute: a single blip does not page
+
+      aggregations {
+        alignment_period   = "60s"
+        per_series_aligner = "ALIGN_RATE"   # request_count is a counter: compare a rate, not a raw count
+      }
+
       trigger {
         count = 1
       }
@@ -57,12 +58,9 @@ resource "google_logging_metric" "chat_errors" {
 resource "google_logging_project_sink" "requests_to_bq" {
   name        = "${var.service_name}-requests-to-bq"
   destination = "bigquery.googleapis.com/projects/${var.project}/datasets/${google_bigquery_dataset.logs.dataset_id}"
-  # TODO: filter to resource.type cloud_run_revision, resource.labels.service_name =
-  #       var.service_name, and log_name projects/<project>/logs/run.googleapis.com%2Frequests
-  #       (the request log only). Set unique_writer_identity = true so the sink gets its own
-  #       service account — the binding below grants it write access to the dataset.
-  #   filter                 = "..."
-  #   unique_writer_identity = true
+  # Only this service's request log, not its application logs.
+  filter                 = "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"${var.service_name}\" AND log_name = \"projects/${var.project}/logs/run.googleapis.com%2Frequests\""
+  unique_writer_identity = true   # its own service account, granted write access below
 
   bigquery_options {
     use_partitioned_tables = true

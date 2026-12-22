@@ -42,8 +42,10 @@ resource "google_service_account" "chat" {
 resource "google_project_iam_custom_role" "chat_bq_reader" {
   role_id = "${replace(var.service_name, "-", "")}BigQueryReader"
   title   = "Chat BigQuery Reader (Terraform)"
-  # TODO: the two permissions the chat server needs to read a table (Phase 4 Task 5).
-  # permissions = [...]
+  permissions = [
+    "bigquery.tables.get",       # read the table's metadata (schema)
+    "bigquery.tables.getData",   # read its rows
+  ]
 }
 
 resource "google_project_iam_member" "chat_roles" {
@@ -72,16 +74,39 @@ resource "google_cloud_run_v2_service" "chat" {
   template {
     service_account = google_service_account.chat.email
 
-    # TODO: declare the service the way you deployed it by hand in Phases 4-5, as code:
-    #   scaling { min_instance_count = 0  max_instance_count = 3 }
-    #   max_instance_request_concurrency = 5    # small on purpose: forces scale-OUT under load
-    #   containers {
-    #     image = var.image
-    #     resources { limits = { memory = "1Gi", cpu = "1" } }
-    #     env { name = "MODEL_URL"     value = local.model_url }
-    #     env { name = "BQ_TABLE"      value = local.bq_table }
-    #     env { name = "STORE_BACKEND" value = "firestore" }
-    #   }
+    max_instance_request_concurrency = 5   # small on purpose: forces scale-OUT under load
+    execution_environment            = "EXECUTION_ENVIRONMENT_GEN2"   # full Linux: NumPy inference is CPU- and memory-bound
+
+    scaling {
+      min_instance_count = 0   # idle = free
+      max_instance_count = 3   # cost ceiling
+    }
+
+    containers {
+      image = var.image
+
+      resources {
+        limits   = { memory = "1Gi", cpu = "1" }
+        cpu_idle = true   # CPU only during requests; must be explicit once `resources` is set
+      }
+
+      env {
+        name  = "MODEL_URL"
+        value = local.model_url
+      }
+      env {
+        name  = "BQ_TABLE"
+        value = local.bq_table
+      }
+      env {
+        name  = "STORE_BACKEND"
+        value = "firestore"
+      }
+      env {
+        name  = "OPENBLAS_NUM_THREADS"   # one NumPy thread for one vCPU: more would compete for it
+        value = "1"
+      }
+    }
   }
 
   depends_on = [google_project_service.apis, google_bigquery_job.load_tfidf]

@@ -1,0 +1,39 @@
+{
+  "url": "https://chat-tf-exyv7y4qdq-uc.a.run.app",
+  "service": "chat-tf",
+  "project": "malugani-eurecomgpt",
+  "clients": 8,
+  "seconds": 300,
+  "window": {
+    "start": "2026-12-22T16:55:46.578514+00:00",
+    "end": "2026-12-22T17:01:21.858986+00:00"
+  },
+  "requests": 912,
+  "errors": 36,
+  "error_rate": 0.0395,
+  "throughput_rps": 2.7,
+  "latency_ms": {
+    "p50": 493.1,
+    "p95": 8758.4,
+    "p99": 59601.7,
+    "max": 75817.2
+  },
+  "by_endpoint": {
+    "health": {
+      "n": 420,
+      "p50_ms": 444.3,
+      "p99_ms": 6467.7
+    },
+    "history": {
+      "n": 415,
+      "p50_ms": 518.7,
+      "p99_ms": 4033.8
+    },
+    "chat": {
+      "n": 41,
+      "p50_ms": 29771.7,
+      "p99_ms": 75817.2
+    }
+  },
+  "max_instances": 3
+}
